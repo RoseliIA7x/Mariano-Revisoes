@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Mariano Revisões | Protocolo Cyber</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Fonts: JetBrains Mono (Code) & Orbitron (Headers) -->
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Orbitron:wght@500;900&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        cyber: {
+                            bg: '#050505',
+                            panel: '#0a0a0a',
+                            border: '#1a1a1a',
+                            neon: '#00ff41',
+                            neonDim: '#008f11',
+                            error: '#ff003c',
+                            text: '#e0e0e0'
+                        }
+                    },
+                    fontFamily: {
+                        mono: ['JetBrains Mono', 'monospace'],
+                        display: ['Orbitron', 'sans-serif'],
+                    },
+                    boxShadow: {
+                        'neon': '0 0 10px rgba(0, 255, 65, 0.5), 0 0 20px rgba(0, 255, 65, 0.3)',
+                        'neon-strong': '0 0 20px rgba(0, 255, 65, 0.8), 0 0 40px rgba(0, 255, 65, 0.4)',
+                        'error': '0 0 15px rgba(255, 0, 60, 0.6)',
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'glitch': 'glitch 0.3s infinite',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #050505;
+            background-image: 
+                linear-gradient(rgba(0, 255, 65, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 255, 65, 0.03) 1px, transparent 1px);
+            background-size: 40px 40px;
+            color: #e0e0e0;
+            font-family: 'JetBrains Mono', monospace;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #050505; }
+        ::-webkit-scrollbar-thumb { background: #00ff41; border-radius: 3px; }
+
+        /* Neon Text Utility */
+        .text-neon {
+            color: #00ff41;
+            text-shadow: 0 0 5px rgba(0, 255, 65, 0.5);
+        }
+        .text-neon-dim {
+            color: #008f11;
+        }
+
+        /* Panels */
+        .cyber-panel {
+            background: rgba(10, 10, 10, 0.8);
+            border: 1px solid #1a1a1a;
+            backdrop-filter: blur(5px);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        /* Corner Accents */
+        .cyber-panel::after {
+            content: '';
+            position: absolute;
+            top: 0; right: 0;
+            width: 20px; height: 20px;
+            border-top: 2px solid #00ff41;
+            border-right: 2px solid #00ff41;
+            opacity: 0.5;
+        }
+        .cyber-panel::before {
+            content: '';
+            position: absolute;
+            bottom: 0; left: 0;
+            width: 20px; height: 20px;
+            border-bottom: 2px solid #00ff41;
+            border-left: 2px solid #00ff41;
+            opacity: 0.5;
+        }
+
+        /* Buttons */
+        .cyber-btn {
+            background: transparent;
+            border: 1px solid #00ff41;
+            color: #00ff41;
+            font-family: 'Orbitron', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+        }
+        .cyber-btn::before {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%;
+            width: 100%; height: 100%;
+            background: #00ff41;
+            transition: left 0.3s ease;
+            z-index: -1;
+        }
+        .cyber-btn:hover::before {
+            left: 0;
+        }
+        .cyber-btn:hover {
+            color: #000;
+            box-shadow: 0 0 20px rgba(0, 255, 65, 0.6);
+        }
+        .cyber-btn-danger {
+            border-color: #ff003c;
+            color: #ff003c;
+        }
+        .cyber-btn-danger::before { background: #ff003c; }
+        .cyber-btn-danger:hover { box-shadow: 0 0 20px rgba(255, 0, 60, 0.6); color: #fff; }
+
+        /* Options */
+        .option-card {
+            border: 1px solid #1a1a1a;
+            background: #0a0a0a;
+            transition: all 0.2s ease;
+            cursor: pointer;
+            position: relative;
+        }
+        .option-card:hover {
+            border-color: #00ff41;
+            background: #0f0f0f;
+            transform: translateX(5px);
+        }
+        .option-card.selected {
+            border-color: #00ff41;
+            background: rgba(0, 255, 65, 0.05);
+            box-shadow: inset 0 0 10px rgba(0, 255, 65, 0.2);
+        }
+        .option-letter {
+            font-family: 'Orbitron', sans-serif;
+            border: 1px solid #333;
+            color: #666;
+            transition: all 0.2s;
+        }
+        .option-card.selected .option-letter {
+            background: #00ff41;
+            color: #000;
+            border-color: #00ff41;
+            box-shadow: 0 0 10px #00ff41;
+        }
+
+        /* Glitch Effect on Hover */
+        .glitch-hover:hover {
+            animation: glitch 0.3s cubic-bezier(.25, .46, .45, .94) both infinite;
+            color: #00ff41;
+        }
+        @keyframes glitch {
+            0% { transform: translate(0) }
+            20% { transform: translate(-2px, 2px) }
+            40% { transform: translate(-2px, -2px) }
+            60% { transform: translate(2px, 2px) }
+            80% { transform: translate(2px, -2px) }
+            100% { transform: translate(0) }
+        }
+
+        /* Confetti */
+        .confetti {
+            position: fixed;
+            width: 6px; height: 6px;
+            background: #00ff41;
+            animation: fall linear forwards;
+            z-index: 9999;
+        }
+        @keyframes fall { to { transform: translateY(100vh) rotate(720deg); opacity: 0; } }
+
+        /* Fade In */
+        .fade-in { animation: fadeIn 0.4s ease-out forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body class="antialiased selection:bg-cyber-neon selection:text-black">
+
+    <!-- NAVBAR -->
+    <nav class="fixed top-0 w-full z-50 border-b border-cyber-border bg-cyber-bg/90 backdrop-blur-md">
+        <div class="max-w-6xl mx-auto px-4 py-4 flex justify-between items-center">
+            <div class="flex items-center gap-3 cursor-pointer" onclick="goHome()">
+                <i class="fa-solid fa-brain text-cyber-neon text-2xl animate-pulse-slow" style="text-shadow: 0 0 10px #00ff41;"></i>
+                <div>
+                    <h1 class="font-display font-bold text-lg tracking-widest text-white">MARIANO <span class="text-cyber-neon">REVISÕES</span></h1>
+                    <p class="text-[10px] text-cyber-neon-dim uppercase tracking-[0.2em]">System Online</p>
+                </div>
+            </div>
+            <div id="nav-status" class="hidden flex items-center gap-2">
+                <div class="w-2 h-2 bg-cyber-neon rounded-full animate-ping"></div>
+                <span class="text-xs font-mono text-cyber-neon">SIMULATION RUNNING</span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- MAIN CONTAINER -->
+    <main class="pt-24 pb-12 px-4 max-w-4xl mx-auto min-h-screen flex flex-col justify-center">
+
+        <!-- TELA 1: HOME -->
+        <section id="home-screen" class="fade-in text-center">
+            <div class="mb-12">
+                <div class="inline-block mb-6 relative">
+                    <i class="fa-solid fa-microchip text-6xl text-cyber-neon" style="text-shadow: 0 0 20px #00ff41;"></i>
+                    <div class="absolute inset-0 bg-cyber-neon blur-2xl opacity-20 animate-pulse-slow"></div>
+                </div>
+                <h1 class="text-4xl md:text-6xl font-display font-bold text-white mb-6 leading-tight">
+                    PROTOCOLO DE <br>
+                    <span class="text-cyber-neon glitch-hover" style="text-shadow: 0 0 15px #00ff41;">PSICOLOGIA</span>
+                </h1>
+                <p class="text-gray-400 text-sm md:text-base max-w-xl mx-auto font-mono leading-relaxed border-l-2 border-cyber-neon pl-4 text-left">
+                    > INICIANDO SEQUÊNCIA DE TESTE...<br>
+                    > OBJETIVO: APROVAÇÃO NA PROVA<br>
+                    > AVISO: SEM MEIO TERMO. OU VOCÊ DOMINA, OU É HUMILHADO.
+                </p>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-6 max-w-4xl mx-auto">
+                <!-- Card Médio -->
+                <div class="cyber-panel p-8 rounded-none hover:border-cyber-neon transition-all duration-300 group">
+                    <div class="text-left mb-6">
+                        <h3 class="text-xl font-display font-bold text-white mb-2 flex items-center gap-2">
+                            <i class="fa-solid fa-layer-group text-cyber-neon"></i> NÍVEL MÉDIO
+                        </h3>
+                        <p class="text-gray-500 text-xs font-mono h-10">
+                            15 QUESTÕES<br>
+                            REVISÃO DE CONCEITOS
+                        </p>
+                    </div>
+                    <button onclick="startQuiz('medium')" class="cyber-btn w-full py-4 font-bold text-sm">
+                        INICIAR PROTOCOLO
+                    </button>
+                </div>
+
+                <!-- Card Try Hard -->
+                <div class="cyber-panel p-8 rounded-none hover:border-cyber-error transition-all duration-300 group">
+                    <div class="text-left mb-6">
+                        <h3 class="text-xl font-display font-bold text-white mb-2 flex items-center gap-2">
+                            <i class="fa-solid fa-biohazard text-cyber-error"></i> NÍVEL TRY HARD
+                        </h3>
+                        <p class="text-gray-500 text-xs font-mono h-10">
+                            10 QUESTÕES<br>
+                            DIFICULDADE EXTREMA
+                        </p>
+                    </div>
+                    <button onclick="startQuiz('hard')" class="cyber-btn cyber-btn-danger w-full py-4 font-bold text-sm">
+                        ACEITAR DESAFIO
+                    </button>
+                </div>
+            </div>
+            
+            <div class="mt-16 text-[10px] text-gray-700 font-mono">
+                SYSTEM v3.0 // MARIANO REVISÕES // NO MERCY MODE
+            </div>
+        </section>
+
+        <!-- TELA 2: QUIZ -->
+        <section id="quiz-screen" class="hidden fade-in">
+            <!-- Header -->
+            <div class="flex justify-between items-end mb-6 border-b border-cyber-border pb-4">
+                <div>
+                    <h2 id="quiz-title" class="text-cyber-neon font-display font-bold text-xs mb-2 tracking-widest">[ NÍVEL MÉDIO ]</h2>
+                    <div class="text-gray-500 text-xs font-mono">
+                        SEQ: <span id="current-q-num" class="text-white">01</span> / <span id="total-q-num" class="text-white">15</span>
+                    </div>
+                </div>
+                <div class="w-40">
+                    <div class="flex justify-between text-[10px] font-mono text-gray-500 mb-1">
+                        <span>LOADING</span>
+                        <span id="progress-percent">0%</span>
+                    </div>
+                    <div class="w-full bg-gray-900 h-1">
+                        <div id="progress-bar" class="bg-cyber-neon h-full shadow-neon transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Question Card -->
+            <div class="cyber-panel p-6 md:p-8 shadow-neon mb-8">
+                <div id="question-content" class="mb-8">
+                    <!-- Injected JS -->
+                </div>
+
+                <div id="options-container" class="space-y-3 mb-8">
+                    <!-- Injected JS -->
+                </div>
+
+                <!-- Navigation -->
+                <div class="flex justify-between items-center pt-6 border-t border-cyber-border">
+                    <button id="btn-prev" onclick="prevQuestion()" class="text-gray-600 hover:text-white font-mono text-xs transition disabled:opacity-30" disabled>
+                        <i class="fa-solid fa-chevron-left mr-1"></i> VOLTAR
+                    </button>
+                    
+                    <button id="btn-next" onclick="nextQuestion()" class="cyber-btn px-8 py-3 text-xs font-bold disabled:opacity-50 disabled:cursor-not-allowed" disabled>
+                        PRÓXIMA <i class="fa-solid fa-chevron-right ml-2"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- TELA 3: RESULTADO -->
+        <section id="result-screen" class="hidden fade-in text-center">
+            <div class="cyber-panel p-8 md:p-12 shadow-neon-strong max-w-2xl mx-auto relative">
+                <!-- Score Circle -->
+                <div class="mb-8 relative inline-block">
+                    <svg class="w-40 h-40 transform -rotate-90">
+                        <circle cx="80" cy="80" r="70" stroke="#1a1a1a" stroke-width="8" fill="none"></circle>
+                        <circle id="score-circle" cx="80" cy="80" r="70" stroke="#00ff41" stroke-width="8" fill="none" stroke-dasharray="440" stroke-dashoffset="440" class="transition-all duration-1000"></circle>
+                    </svg>
+                    <div class="absolute inset-0 flex items-center justify-center flex-col">
+                        <span id="score-text" class="text-4xl font-display font-bold text-white">0%</span>
+                    </div>
+                </div>
+
+                <h2 id="result-title" class="text-2xl md:text-3xl font-display font-bold text-white mb-4 uppercase"></h2>
+                <p id="result-msg" class="text-gray-400 font-mono text-sm md:text-base mb-8 leading-relaxed min-h-[60px]"></p>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <button onclick="toggleReview()" class="cyber-btn py-4 text-xs">
+                        <i class="fa-solid fa-file-code mr-2"></i> VER LOGS (GABARITO)
+                    </button>
+                    <button onclick="goHome()" class="cyber-btn py-4 text-xs">
+                        <i class="fa-solid fa-rotate-right mr-2"></i> REINICIAR SISTEMA
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- TELA 4: GABARITO -->
+        <section id="review-screen" class="hidden fade-in">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-xl font-display font-bold text-white">
+                    <i class="fa-solid fa-terminal text-cyber-neon mr-2"></i> ANÁLISE DE DADOS
+                </h2>
+                <button onclick="toggleReview()" class="text-cyber-neon hover:text-white text-xs font-mono transition">
+                    <i class="fa-solid fa-arrow-left mr-1"></i> VOLTAR
+                </button>
+            </div>
+            
+            <div id="review-list" class="space-y-4 pb-12">
+                <!-- Injected JS -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        // --- DATABASE ---
+        const db = {
+            medium: {
+                title: "NÍVEL MÉDIO",
+                questions: [
+                    { id: "m1", text: "Sobre a Psicologia do Esporte, assinale a alternativa correta:", options: ["Atua exclusivamente com atletas de alto rendimento.", "Foca apenas em aspectos emocionais, não cognitivos.", "Investiga a relação entre fatores psicológicos e desempenho esportivo.", "Está limitada ao contexto clínico tradicional.", "Atua apenas em esportes coletivos."], answer: "C" },
+                    { id: "m2", text: "Sobre os marcos históricos no Brasil, é correto afirmar que:", options: ["A Psicologia do Esporte surgiu no Brasil apenas após 2000.", "O primeiro psicólogo do esporte brasileiro foi formado após a regulamentação da profissão.", "João Carvalhaes atuou antes da regulamentação da Psicologia no Brasil.", "O desenvolvimento da área no Brasil não teve influência estrangeira.", "A área foi regulamentada na década de 1950."], answer: "C" },
+                    { id: "m3", text: "Um jogador de futebol está analisando o posicionamento de todos os jogadores em campo durante a partida. Esse tipo de atenção é:", options: ["Estreita interna", "Estreita externa", "Ampla interna", "Ampla externa", "Difusa emocional"], answer: "D" },
+                    { id: "m4", text: "Quando um atleta foca exclusivamente na execução do movimento do chute, estamos diante de:", options: ["Atenção ampla externa", "Atenção estreita externa", "Atenção ampla interna", "Atenção seletiva emocional", "Atenção dispersa"], answer: "B" },
+                    { id: "m5", text: "Sobre a relação entre personalidade e esporte, assinale a alternativa correta:", options: ["O esporte não influencia a personalidade.", "A personalidade não interfere na escolha esportiva.", "Existe uma relação de influência mútua entre personalidade e esporte.", "Apenas fatores biológicos influenciam essa relação.", "Apenas o ambiente esportivo determina a personalidade."], answer: "C" },
+                    { id: "m6", text: "O estado de Flow feeling é caracterizado por:", options: ["Ansiedade elevada e perda de controle", "Falta de concentração", "Total imersão e desempenho otimizado", "Medo de falhar", "Excesso de pensamentos negativos"], answer: "C" },
+                    { id: "m7", text: "A agressividade hostil é aquela que:", options: ["Busca melhorar o desempenho esportivo", "É sempre necessária no esporte", "Tem como objetivo causar dano ao outro", "É controlada e planejada", "Está associada ao foco tático"], answer: "C" },
+                    { id: "m8", text: "Um atleta que pratica esporte pelo prazer e satisfação pessoal apresenta motivação:", options: ["Extrínseca", "Social", "Competitiva", "Intrínseca", "Condicionada"], answer: "D" },
+                    { id: "m9", text: "Segundo a teoria da atribuição, quando um atleta diz 'perdi porque não treinei o suficiente', ele está fazendo uma atribuição:", options: ["Externa e incontrolável", "Interna e controlável", "Externa e estável", "Interna e incontrolável", "Instável e externa"], answer: "B" },
+                    { id: "m10", text: "Sobre o papel do psicólogo do esporte, assinale a alternativa correta:", options: ["Atua apenas após derrotas", "Trabalha exclusivamente com ansiedade", "Atua no desenvolvimento psicológico visando desempenho e bem-estar", "Substitui o treinador na tomada de decisões", "Atua apenas com atletas profissionais"], answer: "C" },
+                    { id: "m11", text: "Sobre crianças no esporte, assinale a alternativa correta:", options: ["O esporte sempre traz benefícios, independentemente da intensidade", "A prática esportiva não influencia a personalidade infantil", "A pressão excessiva pode prejudicar o desenvolvimento da criança", "Crianças devem ser tratadas como atletas profissionais", "O esporte não interfere no desenvolvimento social"], answer: "C" },
+                    { id: "m12", text: "Uma das vantagens do esporte para crianças é:", options: ["Desenvolvimento de problemas psicossomáticos", "Prejuízo na formação da personalidade", "Redução da autonomia", "Desenvolvimento de autoconfiança e habilidades sociais", "Isolamento social"], answer: "D" },
+                    { id: "m13", text: "Uma desvantagem do esporte em alto nível para crianças pode ser:", options: ["Aumento da disciplina", "Desenvolvimento da responsabilidade", "Excesso de dedicação prejudicando o desenvolvimento", "Melhora da comunicação", "Aumento da autoestima"], answer: "C" },
+                    { id: "m14", text: "A motivação extrínseca está relacionada a:", options: ["Prazer pela atividade", "Interesse interno", "Recompensas externas", "Satisfação pessoal", "Autodesenvolvimento espontâneo"], answer: "C" },
+                    { id: "m15", text: "Durante uma competição, um atleta sente extrema confiança e acredita que irá vencer. Esse estado é chamado de:", options: ["Flow feeling", "Winning feeling", "Ansiedade cognitiva", "Atribuição interna", "Foco difuso"], answer: "B" }
+                ]
+            },
+            hard: {
+                title: "NÍVEL TRY HARD",
+                questions: [
+                    { id: "h1", text: "Sobre a Psicologia do Esporte:", assertions: ["I. Estuda fatores psicológicos que influenciam o desempenho esportivo.", "II. Atua apenas no esporte de alto rendimento.", "III. Considera aspectos emocionais, cognitivos e comportamentais."], options: ["Apenas I", "Apenas I e II", "Apenas I e III", "Apenas II e III", "I, II e III"], answer: "C" },
+                    { id: "h2", text: "Sobre os marcos históricos no Brasil:", assertions: ["I. João Carvalhaes atuou antes da regulamentação da Psicologia.", "II. A Psicologia do Esporte no Brasil se desenvolveu inicialmente sem influência estrangeira.", "III. A consolidação da área ocorreu com formações específicas a partir da década de 1980."], options: ["Apenas I", "Apenas I e III", "Apenas II e III", "Apenas I e II", "I, II e III"], answer: "B" },
+                    { id: "h3", text: "Sobre os tipos de atenção:", assertions: ["I. A atenção ampla externa envolve percepção de múltiplos estímulos do ambiente.", "II. A atenção estreita interna está relacionada ao foco em pensamentos específicos.", "III. A atenção ampla interna refere-se ao foco em um único estímulo externo."], options: ["Apenas I", "Apenas I e II", "Apenas II e III", "Apenas I e III", "I, II e III"], answer: "B", note: "Gabarito oficial: B" },
+                    { id: "h4", text: "Sobre personalidade e esporte:", assertions: ["I. O esporte pode influenciar o desenvolvimento da personalidade.", "II. A personalidade não interfere na escolha da modalidade esportiva.", "III. Existe uma relação de interação entre personalidade e prática esportiva."], options: ["Apenas I", "Apenas II", "Apenas I e III", "Apenas II e III", "I, II e III"], answer: "C" },
+                    { id: "h5", text: "Sobre emoções no esporte:", assertions: ["I. A ansiedade pré-competitiva pode influenciar o desempenho.", "II. O flow feeling está associado a baixo desempenho.", "III. O winning feeling está relacionado à alta confiança."], options: ["Apenas I", "Apenas I e III", "Apenas II e III", "Apenas I e II", "I, II e III"], answer: "B" },
+                    { id: "h6", text: "Sobre agressividade no esporte:", assertions: ["I. A agressividade hostil tem como objetivo causar dano.", "II. A agressividade instrumental é sempre prejudicial ao desempenho.", "III. A agressividade instrumental pode ser funcional no contexto esportivo."], options: ["Apenas I", "Apenas I e III", "Apenas II e III", "Apenas I e II", "I, II e III"], answer: "B" },
+                    { id: "h7", text: "Sobre motivação:", assertions: ["I. A motivação intrínseca está relacionada ao prazer pela atividade.", "II. A motivação extrínseca envolve recompensas externas.", "III. A motivação intrínseca tende a ser mais duradoura."], options: ["Apenas I", "Apenas I e II", "Apenas II e III", "Apenas I e III", "I, II e III"], answer: "E" },
+                    { id: "h8", text: "Sobre motivação para realização:", assertions: ["I. Envolve busca por sucesso e superação.", "II. Está relacionada à evitação do fracasso.", "III. Indivíduos altamente motivados evitam desafios difíceis."], options: ["Apenas I", "Apenas I e II", "Apenas II e III", "Apenas I e III", "I, II e III"], answer: "B" },
+                    { id: "h9", text: "Sobre teoria da atribuição:", assertions: ["I. Refere-se à forma como o atleta explica seus resultados.", "II. Atribuições internas estão relacionadas ao próprio indivíduo.", "III. Atribuições externas são sempre controláveis."], options: ["Apenas I", "Apenas I e II", "Apenas II e III", "Apenas I e III", "I, II e III"], answer: "B" },
+                    { id: "h10", text: "Sobre crianças no esporte:", assertions: ["I. O esporte pode contribuir para o desenvolvimento social e emocional.", "II. A prática excessiva pode prejudicar o desenvolvimento da personalidade.", "III. O esporte de alto nível é sempre benéfico para crianças."], options: ["Apenas I", "Apenas I e II", "Apenas II e III", "Apenas I e III", "I, II e III"], answer: "B" }
+                ]
+            }
+        };
+
+        // --- STATE ---
+        let state = {
+            level: null,
+            currentIdx: 0,
+            answers: {},
+            score: 0
+        };
+
+        // --- NAV ---
+        function showScreen(id) {
+            document.querySelectorAll('section').forEach(el => el.classList.add('hidden'));
+            document.getElementById(id).classList.remove('hidden');
+            window.scrollTo(0,0);
+        }
+
+        function goHome() {
+            state = { level: null, currentIdx: 0, answers: {}, score: 0 };
+            document.getElementById('nav-status').classList.add('hidden');
+            showScreen('home-screen');
+        }
+
+        // --- QUIZ LOGIC ---
+        function startQuiz(level) {
+            state.level = level;
+            state.currentIdx = 0;
+            state.answers = {};
+            state.score = 0;
+            document.getElementById('quiz-title').innerText = `[ ${db[level].title} ]`;
+            document.getElementById('total-q-num').innerText = db[level].questions.length;
+            document.getElementById('nav-status').classList.remove('hidden');
+            showScreen('quiz-screen');
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            const q = db[state.level].questions[state.currentIdx];
+            const total = db[state.level].questions.length;
+            
+            // Progress
+            const pct = ((state.currentIdx + 1) / total) * 100;
+            document.getElementById('progress-bar').style.width = `${pct}%`;
+            document.getElementById('progress-percent').innerText = `${Math.round(pct)}%`;
+            document.getElementById('current-q-num').innerText = (state.currentIdx + 1).toString().padStart(2, '0');
+
+            // Content
+            let html = `<h3 class="text-lg md:text-xl font-mono text-white leading-relaxed mb-6">${q.text}</h3>`;
+            if (q.assertions) {
+                html += `<div class="bg-black/40 p-4 border-l-2 border-cyber-neon mb-6 font-mono text-sm text-gray-300">`;
+                q.assertions.forEach(a => html += `<p class="mb-2"><span class="text-cyber-neon font-bold">${a.split('.')[0]}.</span> ${a.substring(a.indexOf('.')+1)}</p>`);
+                html += `</div>`;
+            }
+            document.getElementById('question-content').innerHTML = html;
+
+            // Options (FIXED: Unique IDs per render)
+            const container = document.getElementById('options-container');
+            container.innerHTML = '';
+            const letters = ['A', 'B', 'C', 'D', 'E'];
+
+            q.options.forEach((optText, idx) => {
+                const letter = letters[idx];
+                const isSelected = state.answers[q.id] === letter;
+                
+                const div = document.createElement('div');
+                div.className = `option-card p-4 rounded flex items-center gap-4 ${isSelected ? 'selected' : ''}`;
+                // Store data for click handler
+                div.dataset.qid = q.id;
+                div.dataset.letter = letter;
+                
+                div.innerHTML = `
+                    <div class="option-letter w-8 h-8 flex items-center justify-center text-xs font-bold rounded">
+                        ${letter}
+                    </div>
+                    <span class="text-gray-300 font-mono text-sm flex-1">${optText}</span>
+                `;
+
+                // Event Listener
+                div.onclick = function() {
+                    selectAnswer(q.id, letter);
+                };
+                container.appendChild(div);
+            });
+
+            // Buttons
+            document.getElementById('btn-prev').disabled = state.currentIdx === 0;
+            const btnNext = document.getElementById('btn-next');
+            btnNext.disabled = !state.answers[q.id];
+            
+            if (state.currentIdx === total - 1) {
+                btnNext.innerHTML = `FINALIZAR <i class="fa-solid fa-flag-checkered ml-2"></i>`;
+                btnNext.classList.add('cyber-btn-danger');
+                btnNext.classList.remove('cyber-btn'); // Remove green style for final button if desired, or keep
+            } else {
+                btnNext.innerHTML = `PRÓXIMA <i class="fa-solid fa-chevron-right ml-2"></i>`;
+                btnNext.classList.remove('cyber-btn-danger');
+                btnNext.classList.add('cyber-btn');
+            }
+        }
+
+        function selectAnswer(qId, letter) {
+            // Save Answer
+            state.answers[qId] = letter;
+
+            // Visual Update (CRITICAL FIX: Loop through ALL options, check ID)
+            const allOptions = document.querySelectorAll('#options-container .option-card');
+            allOptions.forEach(opt => {
+                if (opt.dataset.qid === qId) {
+                    if (opt.dataset.letter === letter) {
+                        opt.classList.add('selected');
+                    } else {
+                        opt.classList.remove('selected');
+                    }
+                }
+            });
+
+            // Enable Next
+            document.getElementById('btn-next').disabled = false;
+        }
+
+        function nextQuestion() {
+            const total = db[state.level].questions.length;
+            if (state.currentIdx < total - 1) {
+                state.currentIdx++;
+                renderQuestion();
+            } else {
+                finishQuiz();
+            }
+        }
+
+        function prevQuestion() {
+            if (state.currentIdx > 0) {
+                state.currentIdx--;
+                renderQuestion();
+            }
+        }
+
+        // --- RESULTS (BINARY LOGIC) ---
+        function finishQuiz() {
+            const questions = db[state.level].questions;
+            let correct = 0;
+            questions.forEach(q => {
+                if (state.answers[q.id] === q.answer) correct++;
+            });
+            state.score = correct;
+            showResults(correct, questions.length);
+        }
+
+        function showResults(score, total) {
+            showScreen('result-screen');
+            const pct = Math.round((score / total) * 100);
+            
+            // Circle
+            const circle = document.getElementById('score-circle');
+            const offset = 440 - (pct / 100) * 440;
+            setTimeout(() => {
+                circle.style.strokeDashoffset = offset;
+                document.getElementById('score-text').innerText = `${pct}%`;
+                if(pct < 100) circle.style.stroke = "#ff003c"; // Red if not perfect
+                else circle.style.stroke = "#00ff41";
+            }, 100);
+
+            const title = document.getElementById('result-title');
+            const msg = document.getElementById('result-msg');
+
+            // BINARY LOGIC: Perfect or Humiliation
+            if (score === total) {
+                // PERFECT
+                const frases = [
+                    "SYSTEM DOMINATED. VOCÊ É UMA MÁQUINA.",
+                    "100% DE EFICIÊNCIA. NÍVEL DEUS ATIVADO.",
+                    "PERFEIÇÃO ABSOLUTA. O SISTEMA FOI QUEBRADO POR VOCÊ.",
+                    "ACESSO CONCEDIDO. VOCÊ É A ELITE."
+                ];
+                title.innerText = "SUCCESS";
+                title.className = "text-3xl font-display font-bold text-cyber-neon mb-4 glitch-hover";
+                msg.innerText = frases[Math.floor(Math.random() * frases.length)];
+                msg.className = "text-cyber-neon font-mono text-sm md:text-base mb-8 leading-relaxed min-h-[60px]";
+                triggerConfetti();
+            } else {
+                // HUMILIATION (No middle ground)
+                const frases = [
+                    "FAILURE. VOCÊ É UMA VERGONHA PARA A PROFISSÃO.",
+                    "PATÉTICO. SEU CÉREBRO É UM DESPERDÍCIO DE ESPAÇO.",
+                    "INCOMPETENTE. VOLTE PARA A ESCOLA MATERNAL.",
+                    "LIXO COGNITIVO. ATÉ UM MACACO ACERTARIA MAIS.",
+                    "VOCÊ NÃO ENTENDE NADA. DESISTA AGORA.",
+                    "RESULTADO DEPLORÁVEL. HUMILHAÇÃO TOTAL.",
+                    "SEU DESEMPENHO FOI OFENSIVO.",
+                    "ERRO CRÍTICO: USUÁRIO BURRO DETECTADO."
+                ];
+                title.innerText = "FAILURE";
+                title.className = "text-3xl font-display font-bold text-cyber-error mb-4 animate-pulse";
+                msg.innerText = frases[Math.floor(Math.random() * frases.length)];
+                msg.className = "text-cyber-error font-mono text-sm md:text-base mb-8 leading-relaxed min-h-[60px] shadow-error p-2 rounded bg-red-900/20 border border-red-900";
+            }
+        }
+
+        // --- GABARITO ---
+        function toggleReview() {
+            const review = document.getElementById('review-screen');
+            const result = document.getElementById('result-screen');
+            if (review.classList.contains('hidden')) {
+                renderReview();
+                review.classList.remove('hidden');
+                result.classList.add('hidden');
+            } else {
+                review.classList.add('hidden');
+                result.classList.remove('hidden');
+            }
+        }
+
+        function renderReview() {
+            const list = document.getElementById('review-list');
+            const questions = db[state.level].questions;
+            let html = '';
+
+            questions.forEach((q, i) => {
+                const userAns = state.answers[q.id];
+                const isCorrect = userAns === q.answer;
+                const borderClass = isCorrect ? 'border-l-2 border-cyber-neon' : 'border-l-2 border-cyber-error';
+                
+                let assertHtml = '';
+                if(q.assertions) {
+                    assertHtml = `<div class="bg-black/40 p-2 rounded text-xs text-gray-400 mb-2 mt-2 font-mono border border-gray-800">
+                        ${q.assertions.map(a => `<p class="mb-1">> ${a}</p>`).join('')}
+                    </div>`;
+                }
+
+                html += `
+                    <div class="cyber-panel p-4 rounded ${borderClass}">
+                        <div class="flex justify-between items-start mb-2">
+                            <span class="text-[10px] font-mono text-gray-500 uppercase">QUESTÃO ${i+1}</span>
+                            <span class="text-[10px] font-bold font-mono ${isCorrect ? 'text-cyber-neon' : 'text-cyber-error'}">
+                                ${isCorrect ? '[ OK ]' : '[ FAIL ]'}
+                            </span>
+                        </div>
+                        <h4 class="font-mono text-white text-sm mb-2">${q.text}</h4>
+                        ${assertHtml}
+                        
+                        <div class="grid grid-cols-2 gap-2 mt-3 text-xs font-mono bg-black/40 p-2 rounded border border-gray-800">
+                            <div>
+                                <span class="block text-gray-600 mb-1">USER_INPUT:</span>
+                                <span class="font-bold ${isCorrect ? 'text-cyber-neon' : 'text-cyber-error'}">LETRA ${userAns}</span>
+                            </div>
+                            <div>
+                                <span class="block text-gray-600 mb-1">SYSTEM_ANSWER:</span>
+                                <span class="font-bold text-cyber-neon">LETRA ${q.answer}</span>
+                            </div>
+                        </div>
+                        ${q.note ? `<div class="mt-2 text-[10px] text-yellow-500 bg-yellow-900/20 p-1 rounded border border-yellow-900/50">⚠ ${q.note}</div>` : ''}
+                    </div>
+                `;
+            });
+            list.innerHTML = html;
+        }
+
+        // --- EFFECTS ---
+        function triggerConfetti() {
+            const colors = ['#00ff41', '#ffffff'];
+            for (let i = 0; i < 50; i++) {
+                const conf = document.createElement('div');
+                conf.className = 'confetti';
+                conf.style.left = Math.random() * 100 + 'vw';
+                conf.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                conf.style.animationDuration = (Math.random() * 2 + 1) + 's';
+                document.body.appendChild(conf);
+                setTimeout(() => conf.remove(), 3000);
+            }
+        }
+    </script>
+</body>
+</html>
