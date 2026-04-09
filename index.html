@@ -12,6 +12,10 @@
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Orbitron:wght@500;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+
     <script>
         tailwind.config = {
             theme: {
@@ -155,7 +159,7 @@
         .rank-2 { color: #c0c0c0 !important; text-shadow: 0 0 5px #c0c0c0; }
         .rank-3 { color: #cd7f32 !important; text-shadow: 0 0 5px #cd7f32; }
 
-        /* Classification Badge - COLORS ONLY, TEXT UNCHANGED */
+        /* Classification Badge */
         .class-badge {
             display: inline-block;
             padding: 3px 10px;
@@ -172,7 +176,6 @@
             background: rgba(0, 255, 65, 0.1);
             animation: pulse-slow 2s infinite;
         }
-        /* Top 3 with different border colors, SAME TEXT */
         .class-top1 { 
             border-color: #ffd700; 
             color: #ffd700; 
@@ -218,7 +221,7 @@
         ::-webkit-scrollbar-track { background: #000000; }
         ::-webkit-scrollbar-thumb { background: #00ff41; }
 
-        /* System Message Box - FIXED: Green border, WHITE text */
+        /* System Message Box */
         .system-msg {
             border-left: 2px solid #00ff41;
             padding-left: 12px;
@@ -226,20 +229,20 @@
         .system-msg p {
             font-family: 'JetBrains Mono', monospace;
             font-size: 0.75rem;
-            color: #ffffff; /* WHITE TEXT */
+            color: #ffffff;
             margin-bottom: 4px;
             letter-spacing: 0.5px;
         }
 
-        /* Welcome Message - FIXED: White + Cyan */
+        /* Welcome Message */
         .welcome-text {
             font-family: 'JetBrains Mono', monospace;
         }
         .welcome-text .greeting {
-            color: #ffffff; /* WHITE */
+            color: #ffffff;
         }
         .welcome-text .username {
-            color: #00ffff; /* CYAN/NEON BLUE */
+            color: #00ffff;
             font-weight: bold;
             text-shadow: 0 0 8px rgba(0, 255, 255, 0.6);
         }
@@ -343,7 +346,7 @@
         <!-- TELA 2: DASHBOARD (HOME) -->
         <section id="home-screen" class="hidden fade-in">
             
-            <!-- Welcome Message - FIXED COLORS -->
+            <!-- Welcome Message -->
             <div id="welcome-message" class="text-center mb-8 hidden welcome-text">
                 <p class="text-cyber-neon text-sm font-mono typing-cursor">
                     <span class="greeting">BEM-VINDO AO SISTEMA,</span> <span class="username" id="welcome-user">USER</span>
@@ -359,7 +362,7 @@
                     PROTOCOLO DE <span class="text-cyber-neon" style="text-shadow: 0 0 20px #00ff41;">PSICOLOGIA</span>
                 </h1>
                 
-                <!-- System Messages Box - FIXED: Green border, WHITE text -->
+                <!-- System Messages Box -->
                 <div class="system-msg mt-6 text-left inline-block">
                     <p>> INICIANDO SEQUÊNCIA DE TESTE...</p>
                     <p>> OBJETIVO: APROVAÇÃO NA PROVA</p>
@@ -425,7 +428,7 @@
                                 </tr>
                             </thead>
                             <tbody id="dashboard-ranking-body">
-                                <!-- Injected JS -->
+                                <tr><td colspan="4" class="text-center text-gray-600 py-4 text-xs">CARREGANDO...</td></tr>
                             </tbody>
                         </table>
                     </div>
@@ -447,7 +450,7 @@
 
             <div class="text-center mt-12">
                 <p class="text-[9px] text-gray-700 font-mono tracking-widest">
-                    SYSTEM v6.0 // MARIANO REVISÕES // NO MERCY MODE
+                    SYSTEM v7.0 // MARIANO REVISÕES // SYNC ENABLED
                 </p>
             </div>
         </section>
@@ -535,7 +538,7 @@
                             </tr>
                         </thead>
                         <tbody id="full-ranking-body">
-                            <!-- Injected JS -->
+                            <tr><td colspan="6" class="text-center text-gray-600 py-8">CARREGANDO DADOS...</td></tr>
                         </tbody>
                     </table>
                 </div>
@@ -543,9 +546,31 @@
         </div>
     </div>
 
-    <!-- AUDIO SYSTEM - SIMPLER VERSION -->
+    <!-- JAVASCRIPT LOGIC -->
     <script>
-        // Audio Context
+        // ============================================
+        // FIREBASE CONFIGURATION - YOUR CREDENTIALS
+        // ============================================
+        const firebaseConfig = {
+            apiKey: "AIzaSyCkY-BKDJJyXIc8hBpSZRVJ718mZWuHXRM",
+            authDomain: "teste-70820.firebaseapp.com",
+            databaseURL: "https://teste-70820-default-rtdb.firebaseio.com",
+            projectId: "teste-70820",
+            storageBucket: "teste-70820.firebasestorage.app",
+            messagingSenderId: "1070455207346",
+            appId: "1:1070455207346:web:32ccbf472e8298986620ab"
+        };
+
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const database = firebase.database();
+
+        // Global ranking cache
+        window.currentRanking = [];
+
+        // ============================================
+        // AUDIO SYSTEM
+        // ============================================
         let audioContext = null;
         let audioEnabled = true;
 
@@ -576,49 +601,35 @@
 
         function playSound(type) {
             if (!audioEnabled || !audioContext) return;
-
             const now = audioContext.currentTime;
 
             switch(type) {
                 case 'click':
-                    // Simple digital click
                     createTone(800, 'square', 0.05, 0.1, now);
                     createTone(1200, 'sine', 0.03, 0.15, now + 0.02);
                     break;
-
                 case 'select':
-                    // Smooth selection
                     createTone(600, 'sine', 0.08, 0.2, now);
                     createTone(900, 'sine', 0.05, 0.15, now + 0.05);
                     break;
-
                 case 'error':
-                    // Dark error
                     createTone(150, 'sawtooth', 0.3, 0.4, now);
                     createTone(100, 'square', 0.2, 0.5, now + 0.1);
                     break;
-
                 case 'success':
-                    // Futuristic success arpeggio
                     [523.25, 659.25, 783.99, 1046.50].forEach((freq, i) => {
                         createTone(freq, 'sine', 0.15, 0.3, now + i * 0.08);
                     });
                     break;
-
                 case 'powerOn':
-                    // Power up
                     [200, 400, 600, 800, 1000].forEach((freq, i) => {
                         createTone(freq, 'sine', 0.1, 0.2, now + i * 0.05);
                     });
                     break;
-
                 case 'hover':
-                    // Subtle hover
                     createTone(400, 'sine', 0.02, 0.05, now);
                     break;
-
                 case 'login':
-                    // Login success
                     [440, 554.37, 659.25, 880].forEach((freq, i) => {
                         createTone(freq, 'sine', 0.1, 0.25, now + i * 0.1);
                     });
@@ -629,78 +640,31 @@
         function createTone(freq, type, duration, volume, time) {
             const oscillator = audioContext.createOscillator();
             const gainNode = audioContext.createGain();
-            
             oscillator.connect(gainNode);
             gainNode.connect(audioContext.destination);
-            
             oscillator.type = type;
             oscillator.frequency.setValueAtTime(freq, time);
-            
             gainNode.gain.setValueAtTime(volume, time);
             gainNode.gain.exponentialRampToValueAtTime(0.01, time + duration);
-            
             oscillator.start(time);
             oscillator.stop(time + duration);
         }
 
-        // Add hover sounds
         document.addEventListener('mouseover', (e) => {
             if (e.target.matches('.cyber-btn, .option-card, .audio-toggle') && audioEnabled) {
                 playSound('hover');
             }
         });
 
-        // Initialize audio on first user interaction
         document.addEventListener('click', initAudio, { once: true });
         document.addEventListener('keydown', initAudio, { once: true });
-    </script>
 
-    <!-- JAVASCRIPT LOGIC -->
-    <script>
-        // --- DATABASE ---
-        const db = {
-            medium: {
-                title: "NÍVEL MÉDIO",
-                questions: [
-                    { id: "m1", text: "Sobre a Psicologia do Esporte, assinale a alternativa correta:", options: ["Atua exclusivamente com atletas de alto rendimento.", "Foca apenas em aspectos emocionais, não cognitivos.", "Investiga a relação entre fatores psicológicos e desempenho esportivo.", "Está limitada ao contexto clínico tradicional.", "Atua apenas em esportes coletivos."], answer: "C" },
-                    { id: "m2", text: "Sobre os marcos históricos no Brasil, é correto afirmar que:", options: ["A Psicologia do Esporte surgiu no Brasil apenas após 2000.", "O primeiro psicólogo do esporte brasileiro foi formado após a regulamentação da profissão.", "João Carvalhaes atuou antes da regulamentação da Psicologia no Brasil.", "O desenvolvimento da área no Brasil não teve influência estrangeira.", "A área foi regulamentada na década de 1950."], answer: "C" },
-                    { id: "m3", text: "Um jogador de futebol está analisando o posicionamento de todos os jogadores em campo durante a partida. Esse tipo de atenção é:", options: ["Estreita interna", "Estreita externa", "Ampla interna", "Ampla externa", "Difusa emocional"], answer: "D" },
-                    { id: "m4", text: "Quando um atleta foca exclusivamente na execução do movimento do chute, estamos diante de:", options: ["Atenção ampla externa", "Atenção estreita externa", "Atenção ampla interna", "Atenção seletiva emocional", "Atenção dispersa"], answer: "B" },
-                    { id: "m5", text: "Sobre a relação entre personalidade e esporte, assinale a alternativa correta:", options: ["O esporte não influencia a personalidade.", "A personalidade não interfere na escolha esportiva.", "Existe uma relação de influência mútua entre personalidade e esporte.", "Apenas fatores biológicos influenciam essa relação.", "Apenas o ambiente esportivo determina a personalidade."], answer: "C" },
-                    { id: "m6", text: "O estado de Flow feeling é caracterizado por:", options: ["Ansiedade elevada e perda de controle", "Falta de concentração", "Total imersão e desempenho otimizado", "Medo de falhar", "Excesso de pensamentos negativos"], answer: "C" },
-                    { id: "m7", text: "A agressividade hostil é aquela que:", options: ["Busca melhorar o desempenho esportivo", "É sempre necessária no esporte", "Tem como objetivo causar dano ao outro", "É controlada e planejada", "Está associada ao foco tático"], answer: "C" },
-                    { id: "m8", text: "Um atleta que pratica esporte pelo prazer e satisfação pessoal apresenta motivação:", options: ["Extrínseca", "Social", "Competitiva", "Intrínseca", "Condicionada"], answer: "D" },
-                    { id: "m9", text: "Segundo a teoria da atribuição, quando um atleta diz 'perdi porque não treinei o suficiente', ele está fazendo uma atribuição:", options: ["Externa e incontrolável", "Interna e controlável", "Externa e estável", "Interna e incontrolável", "Instável e externa"], answer: "B" },
-                    { id: "m10", text: "Sobre o papel do psicólogo do esporte, assinale a alternativa correta:", options: ["Atua apenas após derrotas", "Trabalha exclusivamente com ansiedade", "Atua no desenvolvimento psicológico visando desempenho e bem-estar", "Substitui o treinador na tomada de decisões", "Atua apenas com atletas profissionais"], answer: "C" },
-                    { id: "m11", text: "Sobre crianças no esporte, assinale a alternativa correta:", options: ["O esporte sempre traz benefícios, independentemente da intensidade", "A prática esportiva não influencia a personalidade infantil", "A pressão excessiva pode prejudicar o desenvolvimento da criança", "Crianças devem ser tratadas como atletas profissionais", "O esporte não interfere no desenvolvimento social"], answer: "C" },
-                    { id: "m12", text: "Uma das vantagens do esporte para crianças é:", options: ["Desenvolvimento de problemas psicossomáticos", "Prejuízo na formação da personalidade", "Redução da autonomia", "Desenvolvimento de autoconfiança e habilidades sociais", "Isolamento social"], answer: "D" },
-                    { id: "m13", text: "Uma desvantagem do esporte em alto nível para crianças pode ser:", options: ["Aumento da disciplina", "Desenvolvimento da responsabilidade", "Excesso de dedicação prejudicando o desenvolvimento", "Melhora da comunicação", "Aumento da autoestima"], answer: "C" },
-                    { id: "m14", text: "A motivação extrínseca está relacionada a:", options: ["Prazer pela atividade", "Interesse interno", "Recompensas externas", "Satisfação pessoal", "Autodesenvolvimento espontâneo"], answer: "C" },
-                    { id: "m15", text: "Durante uma competição, um atleta sente extrema confiança e acredita que irá vencer. Esse estado é chamado de:", options: ["Flow feeling", "Winning feeling", "Ansiedade cognitiva", "Atribuição interna", "Foco difuso"], answer: "B" }
-                ]
-            },
-            hard: {
-                title: "NÍVEL TRY HARD",
-                questions: [
-                    { id: "h1", text: "Sobre a Psicologia do Esporte:", assertions: ["I. Estuda fatores psicológicos que influenciam o desempenho esportivo.", "II. Atua apenas no esporte de alto rendimento.", "III. Considera aspectos emocionais, cognitivos e comportamentais."], options: ["Apenas I", "Apenas I e II", "Apenas I e III", "Apenas II e III", "I, II e III"], answer: "C" },
-                    { id: "h2", text: "Sobre os marcos históricos no Brasil:", assertions: ["I. João Carvalhaes atuou antes da regulamentação da Psicologia.", "II. A Psicologia do Esporte no Brasil se desenvolveu inicialmente sem influência estrangeira.", "III. A consolidação da área ocorreu com formações específicas a partir da década de 1980."], options: ["Apenas I", "Apenas I e III", "Apenas II e III", "Apenas I e II", "I, II e III"], answer: "B" },
-                    { id: "h3", text: "Sobre os tipos de atenção:", assertions: ["I. A atenção ampla externa envolve percepção de múltiplos estímulos do ambiente.", "II. A atenção estreita interna está relacionada ao foco em pensamentos específicos.", "III. A atenção ampla interna refere-se ao foco em um único estímulo externo."], options: ["Apenas I", "Apenas I e II", "Apenas II e III", "Apenas I e III", "I, II e III"], answer: "B", note: "Gabarito oficial: B" },
-                    { id: "h4", text: "Sobre personalidade e esporte:", assertions: ["I. O esporte pode influenciar o desenvolvimento da personalidade.", "II. A personalidade não interfere na escolha da modalidade esportiva.", "III. Existe uma relação de interação entre personalidade e prática esportiva."], options: ["Apenas I", "Apenas II", "Apenas I e III", "Apenas II e III", "I, II e III"], answer: "C" },
-                    { id: "h5", text: "Sobre emoções no esporte:", assertions: ["I. A ansiedade pré-competitiva pode influenciar o desempenho.", "II. O flow feeling está associado a baixo desempenho.", "III. O winning feeling está relacionado à alta confiança."], options: ["Apenas I", "Apenas I e III", "Apenas II e III", "Apenas I e II", "I, II e III"], answer: "B" },
-                    { id: "h6", text: "Sobre agressividade no esporte:", assertions: ["I. A agressividade hostil tem como objetivo causar dano.", "II. A agressividade instrumental é sempre prejudicial ao desempenho.", "III. A agressividade instrumental pode ser funcional no contexto esportivo."], options: ["Apenas I", "Apenas I e III", "Apenas II e III", "Apenas I e II", "I, II e III"], answer: "B" },
-                    { id: "h7", text: "Sobre motivação:", assertions: ["I. A motivação intrínseca está relacionada ao prazer pela atividade.", "II. A motivação extrínseca envolve recompensas externas.", "III. A motivação intrínseca tende a ser mais duradoura."], options: ["Apenas I", "Apenas I e II", "Apenas II e III", "Apenas I e III", "I, II e III"], answer: "E" },
-                    { id: "h8", text: "Sobre motivação para realização:", assertions: ["I. Envolve busca por sucesso e superação.", "II. Está relacionada à evitação do fracasso.", "III. Indivíduos altamente motivados evitam desafios difíceis."], options: ["Apenas I", "Apenas I e II", "Apenas II e III", "Apenas I e III", "I, II e III"], answer: "B" },
-                    { id: "h9", text: "Sobre teoria da atribuição:", assertions: ["I. Refere-se à forma como o atleta explica seus resultados.", "II. Atribuições internas estão relacionadas ao próprio indivíduo.", "III. Atribuições externas são sempre controláveis."], options: ["Apenas I", "Apenas I e II", "Apenas II e III", "Apenas I e III", "I, II e III"], answer: "B" },
-                    { id: "h10", text: "Sobre crianças no esporte:", assertions: ["I. O esporte pode contribuir para o desenvolvimento social e emocional.", "II. A prática excessiva pode prejudicar o desenvolvimento da personalidade.", "III. O esporte de alto nível é sempre benéfico para crianças."], options: ["Apenas I", "Apenas I e II", "Apenas II e III", "Apenas I e III", "I, II e III"], answer: "B" }
-                ]
-            }
-        };
-
-        // --- STATE & STORAGE ---
+        // ============================================
+        // APP STATE & AUTH
+        // ============================================
         let state = { level: null, currentIdx: 0, answers: {}, score: 0 };
         let currentUser = localStorage.getItem('cyber_user') || null;
 
-        // --- AUTH SYSTEM ---
         function checkAuth() {
             if (currentUser) {
                 document.getElementById('login-screen').classList.add('hidden');
@@ -709,7 +673,6 @@
                 document.getElementById('current-username').innerText = currentUser;
                 document.getElementById('welcome-user').innerText = currentUser;
                 
-                // Show welcome message with typing effect
                 setTimeout(() => {
                     document.getElementById('welcome-message').classList.remove('hidden');
                     playSound('login');
@@ -745,48 +708,83 @@
             location.reload();
         }
 
+        // ============================================
+        // FIREBASE: SAVE & GET RESULTS
+        // ============================================
         function saveResult(score, total, level) {
             if (!currentUser) return;
+            
             const result = {
                 user: currentUser,
                 score: Math.round((score/total)*100),
                 level: level === 'medium' ? 'MÉDIO' : 'TRY HARD',
-                date: new Date().toLocaleDateString('pt-BR')
+                date: new Date().toLocaleDateString('pt-BR'),
+                timestamp: Date.now()
             };
             
+            // Save to Firebase
+            database.ref('results').push(result)
+                .then(() => console.log('Resultado salvo no Firebase'))
+                .catch(err => console.error('Erro ao salvar:', err));
+            
+            // Also save locally as backup
             let history = JSON.parse(localStorage.getItem('cyber_history') || '[]');
             history.unshift(result);
             localStorage.setItem('cyber_history', JSON.stringify(history));
         }
 
-        function getRanking() {
-            let history = JSON.parse(localStorage.getItem('cyber_history') || '[]');
-            return history.sort((a, b) => b.score - a.score);
+        function fetchRanking() {
+            database.ref('results').orderByChild('score').limitToLast(100).once('value')
+                .then((snapshot) => {
+                    const results = [];
+                    snapshot.forEach((child) => {
+                        results.push(child.val());
+                    });
+                    // Sort descending by score
+                    results.sort((a, b) => b.score - a.score);
+                    window.currentRanking = results;
+                    updateRankingDisplay();
+                })
+                .catch((error) => {
+                    console.error('Erro ao buscar ranking:', error);
+                    loadLocalRanking();
+                });
         }
 
-        // BINARY CLASSIFICATION - TOP 3 GET SPECIAL BORDER COLORS, SAME TEXT
-        function getClassification(pct, rank) {
-            if (pct === 100) {
-                return { text: "DEUS DO SISTEMA", class: "class-god" };
-            } else if (rank === 1) {
-                return { text: "FALHA CRÍTICA", class: "class-top1" };
-            } else if (rank === 2) {
-                return { text: "INCOMPETENTE", class: "class-top2" };
-            } else if (rank === 3) {
-                return { text: "MEDÍOCRE", class: "class-top3" };
-            } else {
-                // ALL OTHER SCORES GET HUMILIATED
-                const humiliations = [
-                    "PATÉTICO",
-                    "LIXO COGNITIVO",
-                    "VERGONHA"
-                ];
-                const index = Math.min(Math.floor((100 - pct) / 20), humiliations.length - 1);
-                return { text: humiliations[index], class: "class-fail" };
+        // Real-time listener for ranking updates
+        database.ref('results').on('value', (snapshot) => {
+            const results = [];
+            snapshot.forEach((child) => {
+                results.push(child.val());
+            });
+            results.sort((a, b) => b.score - a.score);
+            window.currentRanking = results;
+            
+            // Update display if home screen is visible
+            if (!document.getElementById('home-screen').classList.contains('hidden')) {
+                loadDashboardRanking();
+            }
+            if (!document.getElementById('ranking-modal').classList.contains('hidden')) {
+                renderFullRanking();
+            }
+        });
+
+        function loadLocalRanking() {
+            let history = JSON.parse(localStorage.getItem('cyber_history') || '[]');
+            const ranking = history.sort((a, b) => b.score - a.score);
+            window.currentRanking = ranking;
+            updateRankingDisplay();
+        }
+
+        function updateRankingDisplay() {
+            if (!document.getElementById('home-screen').classList.contains('hidden')) {
+                loadDashboardRanking();
             }
         }
 
-        // --- NAVIGATION ---
+        // ============================================
+        // NAVIGATION
+        // ============================================
         function showScreen(id) {
             document.querySelectorAll('section').forEach(el => el.classList.add('hidden'));
             document.getElementById(id).classList.remove('hidden');
@@ -834,7 +832,7 @@
 
         function loadDashboardRanking() {
             const tbody = document.getElementById('dashboard-ranking-body');
-            const ranking = getRanking().slice(0, 5);
+            const ranking = (window.currentRanking || []).slice(0, 5);
             
             if (ranking.length === 0) {
                 tbody.innerHTML = '<tr><td colspan="4" class="text-center text-gray-600 py-4 text-xs">SEM DADOS</td></tr>';
@@ -863,7 +861,7 @@
 
         function renderFullRanking() {
             const tbody = document.getElementById('full-ranking-body');
-            const ranking = getRanking();
+            const ranking = window.currentRanking || [];
             
             if (ranking.length === 0) {
                 tbody.innerHTML = '<tr><td colspan="6" class="text-center text-gray-600 py-8">SEM DADOS NO SERVIDOR</td></tr>';
@@ -892,7 +890,66 @@
             tbody.innerHTML = html;
         }
 
-        // --- QUIZ LOGIC ---
+        // ============================================
+        // CLASSIFICATION SYSTEM - BINARY
+        // ============================================
+        function getClassification(pct, rank) {
+            if (pct === 100) {
+                return { text: "DEUS DO SISTEMA", class: "class-god" };
+            } else if (rank === 1) {
+                return { text: "FALHA CRÍTICA", class: "class-top1" };
+            } else if (rank === 2) {
+                return { text: "INCOMPETENTE", class: "class-top2" };
+            } else if (rank === 3) {
+                return { text: "MEDÍOCRE", class: "class-top3" };
+            } else {
+                const humiliations = ["PATÉTICO", "LIXO COGNITIVO", "VERGONHA"];
+                const index = Math.min(Math.floor((100 - pct) / 20), humiliations.length - 1);
+                return { text: humiliations[index], class: "class-fail" };
+            }
+        }
+
+        // ============================================
+        // QUIZ LOGIC
+        // ============================================
+        const db = {
+            medium: {
+                title: "NÍVEL MÉDIO",
+                questions: [
+                    { id: "m1", text: "Sobre a Psicologia do Esporte, assinale a alternativa correta:", options: ["Atua exclusivamente com atletas de alto rendimento.", "Foca apenas em aspectos emocionais, não cognitivos.", "Investiga a relação entre fatores psicológicos e desempenho esportivo.", "Está limitada ao contexto clínico tradicional.", "Atua apenas em esportes coletivos."], answer: "C" },
+                    { id: "m2", text: "Sobre os marcos históricos no Brasil, é correto afirmar que:", options: ["A Psicologia do Esporte surgiu no Brasil apenas após 2000.", "O primeiro psicólogo do esporte brasileiro foi formado após a regulamentação da profissão.", "João Carvalhaes atuou antes da regulamentação da Psicologia no Brasil.", "O desenvolvimento da área no Brasil não teve influência estrangeira.", "A área foi regulamentada na década de 1950."], answer: "C" },
+                    { id: "m3", text: "Um jogador de futebol está analisando o posicionamento de todos os jogadores em campo durante a partida. Esse tipo de atenção é:", options: ["Estreita interna", "Estreita externa", "Ampla interna", "Ampla externa", "Difusa emocional"], answer: "D" },
+                    { id: "m4", text: "Quando um atleta foca exclusivamente na execução do movimento do chute, estamos diante de:", options: ["Atenção ampla externa", "Atenção estreita externa", "Atenção ampla interna", "Atenção seletiva emocional", "Atenção dispersa"], answer: "B" },
+                    { id: "m5", text: "Sobre a relação entre personalidade e esporte, assinale a alternativa correta:", options: ["O esporte não influencia a personalidade.", "A personalidade não interfere na escolha esportiva.", "Existe uma relação de influência mútua entre personalidade e esporte.", "Apenas fatores biológicos influenciam essa relação.", "Apenas o ambiente esportivo determina a personalidade."], answer: "C" },
+                    { id: "m6", text: "O estado de Flow feeling é caracterizado por:", options: ["Ansiedade elevada e perda de controle", "Falta de concentração", "Total imersão e desempenho otimizado", "Medo de falhar", "Excesso de pensamentos negativos"], answer: "C" },
+                    { id: "m7", text: "A agressividade hostil é aquela que:", options: ["Busca melhorar o desempenho esportivo", "É sempre necessária no esporte", "Tem como objetivo causar dano ao outro", "É controlada e planejada", "Está associada ao foco tático"], answer: "C" },
+                    { id: "m8", text: "Um atleta que pratica esporte pelo prazer e satisfação pessoal apresenta motivação:", options: ["Extrínseca", "Social", "Competitiva", "Intrínseca", "Condicionada"], answer: "D" },
+                    { id: "m9", text: "Segundo a teoria da atribuição, quando um atleta diz 'perdi porque não treinei o suficiente', ele está fazendo uma atribuição:", options: ["Externa e incontrolável", "Interna e controlável", "Externa e estável", "Interna e incontrolável", "Instável e externa"], answer: "B" },
+                    { id: "m10", text: "Sobre o papel do psicólogo do esporte, assinale a alternativa correta:", options: ["Atua apenas após derrotas", "Trabalha exclusivamente com ansiedade", "Atua no desenvolvimento psicológico visando desempenho e bem-estar", "Substitui o treinador na tomada de decisões", "Atua apenas com atletas profissionais"], answer: "C" },
+                    { id: "m11", text: "Sobre crianças no esporte, assinale a alternativa correta:", options: ["O esporte sempre traz benefícios, independentemente da intensidade", "A prática esportiva não influencia a personalidade infantil", "A pressão excessiva pode prejudicar o desenvolvimento da criança", "Crianças devem ser tratadas como atletas profissionais", "O esporte não interfere no desenvolvimento social"], answer: "C" },
+                    { id: "m12", text: "Uma das vantagens do esporte para crianças é:", options: ["Desenvolvimento de problemas psicossomáticos", "Prejuízo na formação da personalidade", "Redução da autonomia", "Desenvolvimento de autoconfiança e habilidades sociais", "Isolamento social"], answer: "D" },
+                    { id: "m13", text: "Uma desvantagem do esporte em alto nível para crianças pode ser:", options: ["Aumento da disciplina", "Desenvolvimento da responsabilidade", "Excesso de dedicação prejudicando o desenvolvimento", "Melhora da comunicação", "Aumento da autoestima"], answer: "C" },
+                    { id: "m14", text: "A motivação extrínseca está relacionada a:", options: ["Prazer pela atividade", "Interesse interno", "Recompensas externas", "Satisfação pessoal", "Autodesenvolvimento espontâneo"], answer: "C" },
+                    { id: "m15", text: "Durante uma competição, um atleta sente extrema confiança e acredita que irá vencer. Esse estado é chamado de:", options: ["Flow feeling", "Winning feeling", "Ansiedade cognitiva", "Atribuição interna", "Foco difuso"], answer: "B" }
+                ]
+            },
+            hard: {
+                title: "NÍVEL TRY HARD",
+                questions: [
+                    { id: "h1", text: "Sobre a Psicologia do Esporte:", assertions: ["I. Estuda fatores psicológicos que influenciam o desempenho esportivo.", "II. Atua apenas no esporte de alto rendimento.", "III. Considera aspectos emocionais, cognitivos e comportamentais."], options: ["Apenas I", "Apenas I e II", "Apenas I e III", "Apenas II e III", "I, II e III"], answer: "C" },
+                    { id: "h2", text: "Sobre os marcos históricos no Brasil:", assertions: ["I. João Carvalhaes atuou antes da regulamentação da Psicologia.", "II. A Psicologia do Esporte no Brasil se desenvolveu inicialmente sem influência estrangeira.", "III. A consolidação da área ocorreu com formações específicas a partir da década de 1980."], options: ["Apenas I", "Apenas I e III", "Apenas II e III", "Apenas I e II", "I, II e III"], answer: "B" },
+                    { id: "h3", text: "Sobre os tipos de atenção:", assertions: ["I. A atenção ampla externa envolve percepção de múltiplos estímulos do ambiente.", "II. A atenção estreita interna está relacionada ao foco em pensamentos específicos.", "III. A atenção ampla interna refere-se ao foco em um único estímulo externo."], options: ["Apenas I", "Apenas I e II", "Apenas II e III", "Apenas I e III", "I, II e III"], answer: "B", note: "Gabarito oficial: B" },
+                    { id: "h4", text: "Sobre personalidade e esporte:", assertions: ["I. O esporte pode influenciar o desenvolvimento da personalidade.", "II. A personalidade não interfere na escolha da modalidade esportiva.", "III. Existe uma relação de interação entre personalidade e prática esportiva."], options: ["Apenas I", "Apenas II", "Apenas I e III", "Apenas II e III", "I, II e III"], answer: "C" },
+                    { id: "h5", text: "Sobre emoções no esporte:", assertions: ["I. A ansiedade pré-competitiva pode influenciar o desempenho.", "II. O flow feeling está associado a baixo desempenho.", "III. O winning feeling está relacionado à alta confiança."], options: ["Apenas I", "Apenas I e III", "Apenas II e III", "Apenas I e II", "I, II e III"], answer: "B" },
+                    { id: "h6", text: "Sobre agressividade no esporte:", assertions: ["I. A agressividade hostil tem como objetivo causar dano.", "II. A agressividade instrumental é sempre prejudicial ao desempenho.", "III. A agressividade instrumental pode ser funcional no contexto esportivo."], options: ["Apenas I", "Apenas I e III", "Apenas II e III", "Apenas I e II", "I, II e III"], answer: "B" },
+                    { id: "h7", text: "Sobre motivação:", assertions: ["I. A motivação intrínseca está relacionada ao prazer pela atividade.", "II. A motivação extrínseca envolve recompensas externas.", "III. A motivação intrínseca tende a ser mais duradoura."], options: ["Apenas I", "Apenas I e II", "Apenas II e III", "Apenas I e III", "I, II e III"], answer: "E" },
+                    { id: "h8", text: "Sobre motivação para realização:", assertions: ["I. Envolve busca por sucesso e superação.", "II. Está relacionada à evitação do fracasso.", "III. Indivíduos altamente motivados evitam desafios difíceis."], options: ["Apenas I", "Apenas I e II", "Apenas II e III", "Apenas I e III", "I, II e III"], answer: "B" },
+                    { id: "h9", text: "Sobre teoria da atribuição:", assertions: ["I. Refere-se à forma como o atleta explica seus resultados.", "II. Atribuições internas estão relacionadas ao próprio indivíduo.", "III. Atribuições externas são sempre controláveis."], options: ["Apenas I", "Apenas I e II", "Apenas II e III", "Apenas I e III", "I, II e III"], answer: "B" },
+                    { id: "h10", text: "Sobre crianças no esporte:", assertions: ["I. O esporte pode contribuir para o desenvolvimento social e emocional.", "II. A prática excessiva pode prejudicar o desenvolvimento da personalidade.", "III. O esporte de alto nível é sempre benéfico para crianças."], options: ["Apenas I", "Apenas I e II", "Apenas II e III", "Apenas I e III", "I, II e III"], answer: "B" }
+                ]
+            }
+        };
+
         function startQuiz(level) {
             state.level = level;
             state.currentIdx = 0;
@@ -1001,8 +1058,7 @@
             showScreen('result-screen');
             const pct = Math.round((score / total) * 100);
             
-            // Get rank for classification
-            const ranking = getRanking();
+            const ranking = window.currentRanking || [];
             const userRank = ranking.findIndex(r => r.user === currentUser && r.score === pct) + 1;
             
             const classification = getClassification(pct, userRank);
@@ -1106,10 +1162,13 @@
             }
         }
 
-        // --- INIT ---
+        // ============================================
+        // INIT
+        // ============================================
         window.onload = function() {
             initAudio();
             checkAuth();
+            fetchRanking(); // Load ranking from Firebase on start
         };
     </script>
 </body>
